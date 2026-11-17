@@ -211,29 +211,6 @@
     color: rgba(255, 255, 255, 0.45);
   }
 
-  :global(.drawer-left) {
-    z-index: 130;
-  }
-
-  :global(.drawer-left > .MuiPaper-root) {
-    background: var(--dynamic-bark);
-    z-index: 1;
-  }
-
-  :global(nav.sidenav) {
-    align-self: center;
-    position: relative;
-    top: 100px;
-    width: 50%;
-    z-index: 12;
-  }
-
-  :global(nav.sidenav ul li) {
-    border-bottom: 1px solid var(--dynamic-white);
-    font-size: 25px;
-    list-style: none;
-  }
-
   :global(.sidebar-button) {
     color: var(--dynamic-white);
     cursor: pointer;

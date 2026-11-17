@@ -1377,6 +1377,26 @@ body {
   }
 }
 
+// Legacy workshop overview drawer (pages/dynamic). MUI renders drawers in a
+// portal outside .dynamicWorkshop, so these rules can't live in the scoped module.
+.drawer-left > .MuiPaper-root {
+  background-color: #2e2e2e;
+  color: #fff;
+}
+
+nav.sidenav {
+  align-self: center;
+  position: relative;
+  top: 100px;
+  width: 50%;
+
+  ul li {
+    border-bottom: 1px solid #fff;
+    font-size: 25px;
+    list-style: none;
+  }
+}
+
 // Code Editor Drawer
 .drawer-right {
   z-index: var(--z-drawer) !important;

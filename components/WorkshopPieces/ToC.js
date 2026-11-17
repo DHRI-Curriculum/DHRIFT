@@ -96,7 +96,7 @@ export default function SidebarDrawer({ pages, currentPage, handlePageChange, dr
                                     key={`child-${page.index}-${page.title}`}>
                                     <ListItemText primary={page.title}
                                         className={'sidebar-subitem'}
-                                        {...page.active ? { style: { color: 'black' } } : { style: { color: 'white' } }}
+                                        {...page.active ? { style: { color: '#8dd0cd' } } : { style: { color: 'white' } }}
                                     />
                                 </ListItem>
                             ))}
