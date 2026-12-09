@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import FormLabel from '@mui/material/FormLabel';
@@ -8,9 +8,11 @@ import Button from '@mui/material/Button';
 // evaluate quiz questions
 export default function QuizComponent({ className, children }) {
 
-
-    const [disabled, setDisabled] = useState(false);
-    const [correct, setCorrect] = useState(false);
+    // null until the first check, then 'correct' or 'incorrect'
+    const [result, setResult] = useState(null);
+    // bumps on every check so the result message re-animates on repeat attempts
+    const [attempt, setAttempt] = useState(0);
+    const disabled = result === 'correct';
 
     // list of <li> nodes inside a single <ul>; build labels directly from React children
     const listRoot = Array.isArray(children) ? children[0] : children;
@@ -42,14 +44,9 @@ export default function QuizComponent({ className, children }) {
         })
         .filter(Boolean);
 
-    const componentUniqueId = useMemo(
-        () => Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15),
-        []
-    );
-
     const onSubmit = (e) => {
         e.preventDefault();
-        // which checkboxes are checked 
+        // which checkboxes are checked
         const checked = Array.from(e.target.querySelectorAll('input[type="checkbox"]:checked')).map(checkbox => checkbox.value);
         const checkedToInt = checked.map(checked => parseInt(checked));
         const correctLIindexes = lis.filter(li => li.correct).map(li => li.index);
@@ -57,25 +54,12 @@ export default function QuizComponent({ className, children }) {
         // check if correct
         const correct = checkedToInt.every(checked => CorrectLIstoInt.includes(checked)) && checkedToInt.length === correctLIindexes.length;
 
-
-        if (correct) {
-            // change componentUniqueId color to green 
-            const component = document.getElementById(componentUniqueId);
-            component.style.backgroundColor = 'rgba(0, 170, 100, 0.3)';
-            const submitButton = document.getElementById(`${componentUniqueId}-submit`);
-            // remove button 
-            submitButton.remove();
-            // make checkboxes unclickable 
-            setDisabled(true);
-            setCorrect(correct);
-        } else {
-            // change componentUniqueId color to red
-            const component = document.getElementById(componentUniqueId);
-            component.style.backgroundColor = 'rgba(255, 0, 0, 0.3)';
-            // make the submit button say 'Incorrect!' and disable it
-            const submitButton = document.getElementById(`${componentUniqueId}-submit`);
-            submitButton.innerHTML = 'Try again!';
-        }
+        // Feedback is driven by state and the .quiz--correct / .quiz--incorrect
+        // and .quiz-result--* styles, not by editing the DOM directly: the card's
+        // gradient background hid inline background colors, and rewriting the
+        // React-managed button's innerHTML broke its ripple.
+        setResult(correct ? 'correct' : 'incorrect');
+        setAttempt(n => n + 1);
     };
 
     // if at least one item is correct, it's a quiz
@@ -85,7 +69,7 @@ export default function QuizComponent({ className, children }) {
     }
 
     return (
-        <div id={componentUniqueId} className='quiz'>
+        <div className={`quiz${result ? ` quiz--${result}` : ''}`}>
             <form onSubmit={onSubmit} className="quiz-form">
                 <FormControl component="fieldset">
                     <FormLabel component="legend" className="quiz-label">Quiz</FormLabel>
@@ -100,11 +84,21 @@ export default function QuizComponent({ className, children }) {
                         />
                     ))}
                 </FormControl>
-                <Button type="submit" className='quiz-submit' id={`${componentUniqueId}-submit`}>
-                    Check my answer
-                </Button>
+                {!disabled && (
+                    <Button type="submit" className='quiz-submit'>
+                        Check my answer
+                    </Button>
+                )}
             </form>
-            {correct && <p className="quiz-result">Correct!</p>}
+            {/* Always mounted so screen readers announce the message when it changes */}
+            <div aria-live="polite">
+                {result === 'correct' && (
+                    <p key={attempt} className="quiz-result quiz-result--correct">Correct!</p>
+                )}
+                {result === 'incorrect' && (
+                    <p key={attempt} className="quiz-result quiz-result--incorrect">Not quite. Try again.</p>
+                )}
+            </div>
         </div>
     );
 }

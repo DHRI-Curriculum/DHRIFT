@@ -1992,6 +1992,10 @@ nav.sidenav {
 
   &.quiz--incorrect {
     animation: quiz-shake 0.4s ease-out;
+    border-color: var(--quiz-error);
+    box-shadow:
+      0 4px 20px rgba(239, 68, 68, 0.12),
+      inset 0 0 0 1px rgba(239, 68, 68, 0.1);
 
     .quiz-header .quiz-icon {
       background: var(--quiz-error);
@@ -2212,7 +2216,7 @@ nav.sidenav {
 
   &--correct {
     background: rgba(34, 197, 94, 0.1);
-    color: #16a34a;
+    color: #15803d;
   }
 
   &--incorrect {
