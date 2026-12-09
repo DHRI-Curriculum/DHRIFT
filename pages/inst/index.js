@@ -72,6 +72,14 @@ export default function Institute(props) {
         }
     }, [parsedYAML])
 
+    // config.yml `instructors`: a list of names (as in the site template),
+    // or of { name, email } entries like the wizard's organizers.
+    const instructors = (Array.isArray(parsedYAML?.instructors) ? parsedYAML.instructors : [])
+        .map(entry => (typeof entry === 'string'
+            ? { name: entry.trim() }
+            : { name: String(entry?.name ?? '').trim(), email: entry?.email }))
+        .filter(instructor => instructor.name !== '');
+
     const about = (
         <>
             <div>
@@ -90,6 +98,19 @@ export default function Institute(props) {
                                     }
                                 }
                             })}
+                        </ul>
+                    </>
+                }
+                {instructors.length > 0 &&
+                    <>
+                        <h3>Instructors</h3>
+                        <ul>
+                            {instructors.map((instructor, index) => (
+                                <li key={`instructor-${instructor.name}-${index}`}>
+                                    {instructor.name}
+                                    {instructor.email && <> - <a href={`mailto:${instructor.email}`}>{instructor.email}</a></>}
+                                </li>
+                            ))}
                         </ul>
                     </>
                 }
